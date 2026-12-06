@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrimeSub · Amazon Prime Video 日语字幕自动翻译中文</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M7 13.5h5M7 10.5h10M14 13.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">PrimeSub <span class="brand-badge">JP → ZH</span></div>
+            <div class="brand-sub">Amazon Prime Video Auto Subtitle Translator</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="live" role="tab" aria-selected="true">
+          <span class="tab-dot"></span>Live &amp; Simulator
+        </button>
+        <button class="nav-tab" data-tab="studio" role="tab" aria-selected="false">
+          File Studio
+        </button>
+        <button class="nav-tab" data-tab="glossary" role="tab" aria-selected="false">
+          Glossary &amp; Vocab
+        </button>
+        <button class="nav-tab" data-tab="connect" role="tab" aria-selected="false">
+          Connect Prime Video
+        </button>
+        <button class="nav-tab" data-tab="settings" role="tab" aria-selected="false">
+          Settings
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="lang-toggle" title="Target Chinese Script">
+          <button class="lang-btn active" data-lang="zh-CN">简体</button>
+          <button class="lang-btn" data-lang="zh-TW">繁體</button>
+        </div>
+        <div id="bridgeStatusPill" class="status-pill status-idle" title="Prime Video Bridge Status">
+          <span class="status-dot"></span>
+          <span id="bridgeStatusText">Waiting for Prime Video</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- VIEW 1: LIVE COMPANION & SIMULATOR -->
+      <section id="view-live" class="view active">
+        <div class="live-grid">
+          <!-- Left: Simulator + Quick Test + Overlay Controls -->
+          <div class="live-primary">
+            <div class="card player-card">
+              <div class="card-header compact">
+                <div class="card-title-group">
+                  <h2>Prime Video Live Player Preview</h2>
+                  <span id="activeEngineBadge" class="pill pill-cyan">Engine: Bing Free</span>
+                </div>
+                <div class="scene-selector" id="sceneSelector">
+                  <button class="scene-chip active" data-scene="drama">Shibuya Rain (Drama)</button>
+                  <button class="scene-chip" data-scene="anime">Blade of Dawn (Anime)</button>
+                  <button class="scene-chip" data-scene="food">Midnight Ramen (Doc)</button>
+                </div>
+              </div>
+
+              <!-- 16:9 Cinema Stage -->
+              <div class="cinema-stage" id="cinemaStage">
+                <div class="cinema-backdrop scene-drama" id="cinemaBackdrop">
+                  <div class="cinema-glow"></div>
+                  <div class="cinema-grid-lines"></div>
+                </div>
+
+                <!-- Prime Video Top HUD -->
+                <div class="prime-hud-top">
+                  <div class="prime-title-wrap">
+                    <span class="prime-badge">prime</span>
+                    <span class="atvwebplayersdk-title-text" id="simShowTitle">渋谷の雨 — 第1話「傘の下で」</span>
+                  </div>
+                  <div class="prime-hud-right">
+                    <span class="pill pill-dark">CC: 日本語</span>
+                    <span class="pill pill-accent" id="simTargetBadge">AUTO → 简体中文</span>
+                  </div>
+                </div>
+
+                <!-- Simulated Native Prime Video Caption Node -->
+                <div class="native-prime-captions" id="nativePrimeCaptions">
+                  <span class="atvwebplayersdk-captions-text" id="simNativeCaption">雨が降ってきたみたいだね。</span>
+                </div>
+
+                <!-- Live Dual Subtitle Overlay (Mirrors Chrome Extension) -->
+                <div class="dual-sub-overlay" id="simDualOverlay">
+                  <div class="overlay-zh" id="simOverlayZh">点击播放体验 Prime Video 日语字幕实时自动翻译</div>
+                  <div class="overlay-jp" id="simOverlayJp">再生を押して日本語字幕のリアルタイム翻訳をお試しください</div>
+                </div>
+
+                <!-- Transport Bar -->
+                <div class="prime-transport">
+                  <button class="icon-btn primary-play" id="simPlayBtn" title="Play / Pause Simulator">▶</button>
+                  <button class="icon-btn" id="simPrevBtn" title="Previous Line">⏮</button>
+                  <button class="icon-btn" id="simNextBtn" title="Next Line">⏭</button>
+                  <div class="scrubber-wrap">
+                    <div class="scrubber-track" id="simScrubber">
+                      <div class="scrubber-fill" id="simScrubberFill"></div>
+                    </div>
+                    <div class="time-readout" id="simTimeReadout">00:00 / 00:32</div>
+                  </div>
+                  <select id="simSpeedSelect" class="mini-select" title="Playback Speed">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.5">1.5x</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Quick Instant Line Tester -->
+              <form class="quick-test-bar" id="quickTestForm">
+                <input
+                  type="text"
+                  id="quickTestInput"
+                  placeholder="输入任意日语字幕测试实时翻译（例如：先輩、この映画すごく面白いですね！）"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary" id="quickTestBtn">Translate Now</button>
+              </form>
+            </div>
+
+            <!-- Live Overlay Styling Controls -->
+            <div class="card">
+              <div class="card-header compact">
+                <div class="card-title-group">
+                  <h3>Overlay Appearance (Live Synced to Prime Video)</h3>
+                  <span class="muted-text">Changes update both preview and Chrome Extension immediately</span>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="ovEnabled" checked />
+                  <span>Overlay Active</span>
+                </label>
+              </div>
+
+              <div class="controls-grid">
+                <div class="control-item">
+                  <label>Display Mode</label>
+                  <div class="segmented" id="ovModeGroup">
+                    <button type="button" class="seg-btn active" data-mode="dual">Dual (ZH + JP)</button>
+                    <button type="button" class="seg-btn" data-mode="zh-only">Chinese Only</button>
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <label>Chinese Font Size: <strong id="ovFontSizeVal">24px</strong></label>
+                  <input type="range" id="ovFontSize" min="16" max="40" value="24" />
+                </div>
+
+                <div class="control-item">
+                  <label>Backdrop Opacity: <strong id="ovOpacityVal">72%</strong></label>
+                  <input type="range" id="ovOpacity" min="0" max="100" value="72" />
+                </div>
+
+                <div class="control-item">
+                  <label>Bottom Offset: <strong id="ovBottomVal">56px</strong></label>
+                  <input type="range" id="ovBottom" min="20" max="140" value="56" />
+                </div>
+
+                <div class="control-item">
+                  <label>Chinese Text Color</label>
+                  <div class="color-swatches" id="ovColorSwatches">
+                    <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff" title="Crisp White"></button>
+                    <button type="button" class="swatch" data-color="#fde047" style="background:#fde047" title="Cinema Yellow"></button>
+                    <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8" title="Prime Cyan"></button>
+                    <button type="button" class="swatch" data-color="#86efac" style="background:#86efac" title="Soft Mint"></button>
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <label>Native Prime Captions</label>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="ovHideOriginal" />
+                    <span>Hide original Prime Video caption box</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Bilingual Transcript Feed -->
+          <aside class="card transcript-card">
+            <div class="card-header compact">
+              <div class="card-title-group">
+                <h3>Live Bilingual Transcript</h3>
+                <span class="pill pill-muted" id="transcriptCount">0 lines</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="exportLiveSrtBtn" title="Download live transcript as Bilingual SRT">Export SRT</button>
+                <button class="btn btn-ghost btn-sm" id="clearLiveBtn">Clear</button>
+              </div>
+            </div>
+
+            <div class="transcript-list" id="transcriptList">
+              <div class="empty-state">
+                <div class="empty-icon">字幕</div>
+                <p>No live subtitles captured yet.</p>
+                <p class="muted-text">Press <strong>Play</strong> on the simulator or open a Japanese show on Amazon Prime Video with the extension enabled.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SUBTITLE FILE STUDIO -->
+      <section id="view-studio" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Subtitle File Studio (TTML2 / DFXP / SRT / VTT)</h2>
+              <p class="muted-text">Upload Amazon Prime Video Japanese subtitle files (TTML XML, WebVTT, or SRT), batch-translate to Chinese, edit inline, and export bilingual subtitles.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="loadSampleTtmlBtn">Load Sample Prime TTML</button>
+              <label class="btn btn-primary file-upload-btn">
+                Upload Subtitle File
+                <input type="file" id="subtitleFileInput" accept=".ttml,.ttml2,.dfxp,.xml,.srt,.vtt,.txt" hidden />
+              </label>
+            </div>
+          </div>
+
+          <!-- Dropzone -->
+          <div class="dropzone" id="subtitleDropzone">
+            <div class="dropzone-text">
+              <strong>Drop a Prime Video .ttml / .xml / .srt / .vtt file here</strong>
+              <span class="muted-text">Automatically strips Japanese TTML2 ruby furigana tags before translating</span>
+            </div>
+          </div>
+
+          <!-- Studio Toolbar -->
+          <div class="studio-toolbar" id="studioToolbar" hidden>
+            <div class="studio-meta">
+              <span class="pill pill-cyan" id="studioFormatBadge">TTML</span>
+              <span class="pill pill-muted" id="studioCueCount">0 cues</span>
+              <span class="muted-text" id="studioFileName"></span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="batchTranslateBtn">Auto-Translate All to Chinese</button>
+              <button class="btn btn-secondary" id="exportBilingualSrtBtn" disabled>Export Bilingual SRT</button>
+              <button class="btn btn-ghost" id="exportZhSrtBtn" disabled>ZH-Only SRT</button>
+              <button class="btn btn-ghost" id="exportVttBtn" disabled>Bilingual VTT</button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-wrap" id="studioProgressWrap" hidden>
+            <div class="progress-bar">
+              <div class="progress-fill" id="studioProgressFill"></div>
+            </div>
+            <span class="progress-label" id="studioProgressLabel">0%</span>
+          </div>
+
+          <!-- Cue Table -->
+          <div class="table-wrap" id="studioTableWrap" hidden>
+            <table class="cue-table">
+              <thead>
+                <tr>
+                  <th style="width:48px">#</th>
+                  <th style="width:180px">Timecode</th>
+                  <th>Japanese Subtitle</th>
+                  <th>Chinese Translation (Click to Edit)</th>
+                </tr>
+              </thead>
+              <tbody id="studioTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GLOSSARY & VOCABULARY -->
+      <section id="view-glossary" class="view">
+        <div class="two-col-grid">
+          <!-- Character / Term Glossary -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Character &amp; Term Glossary</h2>
+                <p class="muted-text">Lock consistent Chinese translations for anime character names, places, and Japanese honorifics.</p>
+              </div>
+            </div>
+
+            <form class="glossary-form" id="glossaryForm">
+              <input type="text" id="glJp" placeholder="Japanese (e.g. 竈門炭治郎)" required />
+              <input type="text" id="glZhCN" placeholder="简体中文 (e.g. 灶门炭治郎)" required />
+              <input type="text" id="glZhTW" placeholder="繁體中文 (optional)" />
+              <input type="text" id="glNote" placeholder="Note (e.g. Protagonist)" />
+              <button type="submit" class="btn btn-primary">Add Term</button>
+            </form>
+
+            <div class="item-list" id="glossaryList"></div>
+          </div>
+
+          <!-- Saved Vocabulary Notebook -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Saved Vocabulary Notebook</h2>
+                <p class="muted-text">Bookmark interesting Japanese lines from the Live Transcript to review or export to Anki.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="exportAnkiBtn">Export Anki CSV</button>
+            </div>
+
+            <div class="item-list" id="vocabList">
+              <div class="empty-state">
+                <p>No saved lines yet.</p>
+                <p class="muted-text">Click the bookmark icon on any line in the Live Transcript.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CONNECT PRIME VIDEO -->
+      <section id="view-connect" class="view">
+        <div class="two-col-grid">
+          <!-- Option 1: Chrome Extension -->
+          <div class="card highlight-card">
+            <div class="card-header">
+              <div>
+                <span class="pill pill-cyan">Recommended</span>
+                <h2 style="margin-top:8px">Chrome Extension (Manifest V3)</h2>
+                <p class="muted-text">Automatically injects bilingual JP + ZH subtitles directly onto Amazon Prime Video (including Fullscreen) and syncs with this Web App.</p>
+              </div>
+            </div>
+
+            <div class="path-box">
+              <code id="extensionPathCode">Loading extension path...</code>
+              <button class="btn btn-secondary btn-sm" id="copyExtPathBtn">Copy Path</button>
+            </div>
+
+            <ol class="step-list">
+              <li>
+                <strong>Open Chrome Extensions</strong>
+                <span>Navigate to <code>chrome://extensions</code> in Google Chrome.</span>
+              </li>
+              <li>
+                <strong>Enable Developer Mode</strong>
+                <span>Toggle <strong>Developer mode</strong> ON in the top-right corner.</span>
+              </li>
+              <li>
+                <strong>Load Unpacked Extension</strong>
+                <span>Click <strong>Load unpacked</strong> and select the <code>extension</code> folder path above.</span>
+              </li>
+              <li>
+                <strong>Watch on Prime Video</strong>
+                <span>Open any Japanese movie/anime on <code>primevideo.com</code> or <code>amazon.co.jp</code>, turn on <strong>Japanese (日本語)</strong> subtitles, and Chinese translations appear automatically!</span>
+              </li>
+            </ol>
+
+            <div class="domain-tags" id="supportedDomains"></div>
+          </div>
+
+          <!-- Option 2: Tampermonkey Userscript -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="pill pill-muted">Alternative</span>
+                <h2 style="margin-top:8px">Tampermonkey Userscript</h2>
+                <p class="muted-text">Prefer Tampermonkey or Violentmonkey? Download the ready-configured userscript pointing to this local server.</p>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-bottom:16px">
+              <a class="btn btn-primary" href="/api/userscript/prime-jp-zh.user.js" download="prime-jp-zh.user.js">Download .user.js</a>
+              <button class="btn btn-secondary" id="copyUserscriptBtn">Copy Script</button>
+            </div>
+
+            <div class="architecture-box">
+              <h4>How Auto-Translation Works</h4>
+              <ul>
+                <li><strong>DOM Caption Observer:</strong> Watches Prime Video's <code>.atvwebplayersdk-captions-text</code> container in real time and strips ruby furigana noise.</li>
+                <li><strong>Context-Aware Translation:</strong> Sends the line + previous dialogue context to this local server (Google Free, Gemini AI, OpenAI, or Ollama) with glossary enforcement &amp; instant caching.</li>
+                <li><strong>Standalone Fallback:</strong> Even if this local web server is closed, the extension automatically falls back to direct Google Translate so subtitles keep working.</li>
+              </ul>
+            </div>
+
+            <div class="bridge-test-box">
+              <div>
+                <strong>Live Bridge Health</strong>
+                <div class="muted-text" id="bridgeHealthDetail">Server listening on http://127.0.0.1:3456</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="simulateBridgeBtn">Send Test Prime Caption</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="card settings-card">
+          <div class="card-header">
+            <div>
+              <h2>Translation Engine &amp; Preferences</h2>
+              <p class="muted-text">Works out-of-the-box with free Google Translate, or unlock natural anime/drama context-aware translation with Gemini AI, OpenAI, or local Ollama.</p>
+            </div>
+          </div>
+
+          <form id="settingsForm" class="settings-form">
+            <div class="engine-grid" id="engineSelector">
+              <label class="engine-option">
+                <input type="radio" name="engine" value="bing" checked />
+                <div class="engine-card">
+                  <div class="engine-name">Microsoft Bing <span class="pill pill-green">Free · Recommended</span></div>
+                  <p>No API key needed. Natural anime/drama JP → ZH with automatic failover to MyMemory.</p>
+                </div>
+              </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="mymemory" />
+                <div class="engine-card">
+                  <div class="engine-name">MyMemory <span class="pill pill-green">Free · Backup</span></div>
+                  <p>No API key needed. Stable open translation memory backup when other free APIs throttle.</p>
+                </div>
+              </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="google" />
+                <div class="engine-card">
+                  <div class="engine-name">Google Translate <span class="pill pill-muted">Free · Rate-Limited</span></div>
+                  <p>No key needed, but may temporarily return HTTP 429 on heavy batch requests (auto-fails over to Bing).</p>
+                </div>
+              </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="gemini" />
+                <div class="engine-card">
+                  <div class="engine-name">Gemini AI <span class="pill pill-cyan">Context-Aware</span></div>
+                  <p>Best quality anime &amp; drama dialogue translation using recent subtitle context (free tier key).</p>
+                </div>
+              </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="openai" />
+                <div class="engine-card">
+                  <div class="engine-name">OpenAI / DeepSeek <span class="pill pill-muted">API</span></div>
+                  <p>Supports OpenAI GPT-4o-mini, DeepSeek, or any OpenAI-compatible endpoint.</p>
+                </div>
+              </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="ollama" />
+                <div class="engine-card">
+                  <div class="engine-name">Local Ollama <span class="pill pill-muted">100% Private</span></div>
+                  <p>Run local models like <code>qwen2.5:7b</code> on your Mac with zero cloud calls or limits.</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Dynamic Provider Configs -->
+            <div class="provider-fields" id="geminiFields" hidden>
+              <div class="field-row">
+                <label>Gemini API Key</label>
+                <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
+              </div>
+              <div class="field-row">
+                <label>Gemini Model</label>
+                <input type="text" id="geminiModel" value="gemini-2.5-flash" />
+              </div>
+            </div>
+
+            <div class="provider-fields" id="openaiFields" hidden>
+              <div class="field-row">
+                <label>API Key</label>
+                <input type="password" id="openaiApiKey" placeholder="sk-..." autocomplete="off" />
+              </div>
+              <div class="field-row">
+                <label>Base URL</label>
+                <input type="text" id="openaiBaseUrl" value="https://api.openai.com/v1" />
+              </div>
+              <div class="field-row">
+                <label>Model Name</label>
+                <input type="text" id="openaiModel" value="gpt-4o-mini" />
+              </div>
+            </div>
+
+            <div class="provider-fields" id="ollamaFields" hidden>
+              <div class="field-row">
+                <label>Ollama Base URL</label>
+                <input type="text" id="ollamaBaseUrl" value="http://localhost:11434" />
+              </div>
+              <div class="field-row">
+                <label>Model Name</label>
+                <input type="text" id="ollamaModel" value="qwen2.5:7b" />
+              </div>
+            </div>
+
+            <div class="settings-bottom-grid">
+              <div class="field-row">
+                <label>Default Target Chinese</label>
+                <select id="settingTargetLang">
+                  <option value="zh-CN">简体中文 (Simplified Chinese)</option>
+                  <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label>Dialogue Context Window (for AI engines): <strong id="contextWindowVal">3 lines</strong></label>
+                <input type="range" id="settingContextWindow" min="0" max="6" value="3" />
+              </div>
+            </div>
+
+            <div class="settings-footer">
+              <div class="cache-box">
+                <span>Translation Cache: <strong id="cacheCountVal">0</strong> entries</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearCacheBtn">Clear Cache</button>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

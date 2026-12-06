@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>PrimeSub JP → ZH</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 330px;
+      background: #0b111e;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .title { font-size: 15px; font-weight: 700; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 168, 225, 0.18);
+      color: #5cd4ff;
+    }
+    .diag-box {
+      background: #131d31;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      padding: 10px 11px;
+      margin-bottom: 13px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .diag-status {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+    }
+    .dot.ok { background: #10b981; }
+    .dot.warn { background: #f59e0b; }
+    .diag-detail { color: #94a3b8; word-break: break-all; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      font-size: 13px;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 11px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    select, input[type="text"] {
+      background: #162033;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+    input[type="range"] { width: 100%; accent-color: #00a8e1; }
+    .btn-row { display: flex; gap: 8px; margin-top: 6px; }
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      background: #00a8e1;
+      color: #031520;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #22bdf5; }
+    .btn-sec {
+      background: #1e2d48;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .btn-sec:hover { background: #293c5e; }
+    .hint {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">PrimeSub v1.7</div>
+    <span class="badge">JP → ZH</span>
+  </div>
+
+  <!-- Live Tab Diagnostics -->
+  <div class="diag-box">
+    <div class="diag-status">
+      <span class="dot" id="diagDot"></span>
+      <span id="diagTitle">Checking current tab...</span>
+    </div>
+    <div class="diag-detail" id="diagDetail">Please open an Amazon Prime Video tab.</div>
+  </div>
+
+  <div class="row">
+    <label for="enabled">Enable Subtitle Overlay</label>
+    <input type="checkbox" id="enabled" checked />
+  </div>
+
+  <div class="row">
+    <label for="hideOriginal">Hide Native Prime Captions</label>
+    <input type="checkbox" id="hideOriginal" />
+  </div>
+
+  <div class="row">
+    <label for="targetLang">Chinese Script</label>
+    <select id="targetLang">
+      <option value="zh-CN">简体中文</option>
+      <option value="zh-TW">繁體中文</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label for="mode">Display Mode</label>
+    <select id="mode">
+      <option value="dual">Dual (ZH + JP)</option>
+      <option value="zh-only">Chinese Only</option>
+    </select>
+  </div>
+
+  <div class="col">
+    <label>Chinese Font Size: <strong id="fontSizeVal" style="color:#fff">24px</strong></label>
+    <input type="range" id="fontSize" min="16" max="40" value="24" />
+  </div>
+
+  <div class="col">
+    <label for="serverUrl">Local PrimeSub Web App URL</label>
+    <input type="text" id="serverUrl" value="http://127.0.0.1:3456" />
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-sec" id="testOverlayBtn">Test Overlay</button>
+    <button class="btn" id="openWebAppBtn">Open Web App</button>
+  </div>
+  <p class="hint">提示：更新或刚安装插件后，请<strong>刷新（F5）</strong>Prime Video 页面，并在播放器内打开<strong>日语字幕（日本語）</strong>。</p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

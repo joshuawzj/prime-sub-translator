@@ -1,0 +1,22 @@
+{
+  "name": "prime-sub-translator",
+  "version": "1.0.0",
+  "description": "Amazon Prime Video auto-translate Japanese subtitles to Chinese (Web App + Chrome Extension + Userscript)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run-tests.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "amazon-prime-video",
+    "subtitles",
+    "japanese",
+    "chinese",
+    "translation",
+    "chrome-extension"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,42 @@
+#prime-sub-zh-overlay {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  pointer-events: none;
+  max-width: 84vw;
+  text-align: center;
+  padding: 9px 20px;
+  border-radius: 10px;
+  background: rgba(8, 12, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans", sans-serif;
+  line-height: 1.42;
+  transition: opacity 120ms ease;
+}
+
+#prime-sub-zh-overlay .primesub-zh {
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+  white-space: pre-wrap;
+}
+
+#prime-sub-zh-overlay .primesub-jp {
+  margin-top: 4px;
+  font-size: 16px;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: pre-wrap;
+}
+
+/* Keep Prime Video's native caption DOM alive for MutationObserver while hiding it visually */
+html.primesub-hide-native .atvwebplayersdk-captions-overlay,
+html.primesub-hide-native .atvwebplayersdk-captions-text,
+html.primesub-hide-native [class*="captions-text"] {
+  opacity: 0 !important;
+}
