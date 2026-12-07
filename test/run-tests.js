@@ -275,6 +275,15 @@ async function run() {
     });
   });
 
+  await test('Objects in an AI batch reply are never shown or cached as text', async () => {
+    const store = memoryStore();
+    store.updateSettings({ engine: 'gemini', geminiApiKey: 'test' });
+    const engines = { gemini: () => JSON.stringify([{ text: '早' }, { text: '走' }]) };
+    const res = await withFakeEngines(engines, () => translatePrewarmBatch({ texts: ['朝だ', '行こう'], store }));
+    assert.deepStrictEqual(res.map, {});
+    assert.strictEqual(store.getCacheCount(), 0);
+  });
+
   await test('Glossary terms go inline first, with placeholders only as a retry', async () => {
     const store = memoryStore();
     const seen = [];

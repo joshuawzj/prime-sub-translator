@@ -134,6 +134,7 @@ function engineLabel(engine) {
     gemini: 'Gemini AI',
     openai: 'OpenAI / Compatible',
     ollama: 'Local Ollama',
+    llama: 'Local llama-server',
     offline: 'Offline Preview'
   };
   return map[engine] || engine || 'Bing Free';
@@ -207,6 +208,8 @@ function applySettingsToUI(settings) {
   $('#openaiModel').value = settings.openaiModel || 'gpt-4o-mini';
   $('#ollamaBaseUrl').value = settings.ollamaBaseUrl || 'http://localhost:11434';
   $('#ollamaModel').value = settings.ollamaModel || 'qwen2.5:7b';
+  $('#llamaBaseUrl').value = settings.llamaBaseUrl || 'http://127.0.0.1:8080';
+  $('#llamaModel').value = settings.llamaModel || '';
   $('#settingTargetLang').value = settings.targetLang || 'zh-CN';
   $('#settingContextWindow').value = settings.contextWindow ?? 3;
   $('#contextWindowVal').textContent = `${settings.contextWindow ?? 3} lines`;
@@ -216,6 +219,7 @@ function updateProviderFieldsVisibility(engine) {
   $('#geminiFields').hidden = engine !== 'gemini';
   $('#openaiFields').hidden = engine !== 'openai';
   $('#ollamaFields').hidden = engine !== 'ollama';
+  $('#llamaFields').hidden = engine !== 'llama';
 }
 
 let overlaySaveTimer = null;
@@ -924,7 +928,9 @@ function initSettingsView() {
       openaiBaseUrl: $('#openaiBaseUrl').value.trim(),
       openaiModel: $('#openaiModel').value.trim(),
       ollamaBaseUrl: $('#ollamaBaseUrl').value.trim(),
-      ollamaModel: $('#ollamaModel').value.trim()
+      ollamaModel: $('#ollamaModel').value.trim(),
+      llamaBaseUrl: $('#llamaBaseUrl').value.trim(),
+      llamaModel: $('#llamaModel').value.trim()
     };
     try {
       const { settings } = await api('/api/settings', {

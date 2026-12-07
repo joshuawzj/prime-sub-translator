@@ -460,6 +460,14 @@
                   <p>Run local models like <code>qwen2.5:7b</code> on your Mac with zero cloud calls or limits.</p>
                 </div>
               </label>
+
+              <label class="engine-option">
+                <input type="radio" name="engine" value="llama" />
+                <div class="engine-card">
+                  <div class="engine-name">Local llama-server <span class="pill pill-muted">llama.cpp</span></div>
+                  <p>Use the GGUF model already running in <code>llama-server</code>. No API key needed.</p>
+                </div>
+              </label>
             </div>
 
             <!-- Dynamic Provider Configs -->
@@ -497,6 +505,17 @@
               <div class="field-row">
                 <label>Model Name</label>
                 <input type="text" id="ollamaModel" value="qwen2.5:7b" />
+              </div>
+            </div>
+
+            <div class="provider-fields" id="llamaFields" hidden>
+              <div class="field-row">
+                <label>llama-server Base URL</label>
+                <input type="text" id="llamaBaseUrl" value="http://127.0.0.1:8080" />
+              </div>
+              <div class="field-row">
+                <label>Model Name (optional)</label>
+                <input type="text" id="llamaModel" placeholder="Leave blank to use the loaded model" />
               </div>
             </div>
 
