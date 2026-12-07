@@ -10,8 +10,6 @@
   padding: 9px 20px;
   border-radius: 10px;
   background: rgba(8, 12, 20, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans", sans-serif;
   line-height: 1.42;
